@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="GPL-3.0"
+issueTrackerURL="https://github.com/GothenX/gmp-plugins/issues"
+displayURL="https://github.com/GothenX/gmp-plugins"
+
+[[mods]]
+modId="gothenmusic_youtube"
+authors="Gothen"
+version="1.0.0"
+displayName="Gothen Music · YouTube Music"
+description='''
+给 Gothen's Music Player 加一个 YouTube Music 音源（游客接口，不需要登录）。
+装上这个 jar 后再装 GMP 本体，播放器左侧"音源"菜单里就会多出 YouTube Music。
+'''
