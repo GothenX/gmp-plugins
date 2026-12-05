@@ -5,17 +5,19 @@
 GMP 本体不再内置任何在线音源，音源全部走公开 API 以附属模组的形式外挂 —— 这个仓库就是其中一个实现。
 
 - **Minecraft 1.20.1 · Forge 47.3.0**（`loaderVersion="[47,)"`）
-- modId：`gothenmusic_youtube` · 1.0.0
+- modId：`gothenmusic_youtube` · 1.0.1
 - 游客接口，不需要登录、不需要账号、不保存任何凭据
 
 ## 装法
 
 1. Minecraft 1.20.1 + Forge
 2. 把 **GMP 本体**（`GothenMusic-0.2.6-beta+1.20.1-forge.jar` 或更高）放进 `mods/`
-3. 把这个 jar（`GothenMusic-YouTube-1.0.0.jar`）也放进 `mods/`
+3. 把这个 jar（`GothenMusic-YouTube-1.0.1.jar`）也放进 `mods/`
 4. 进游戏 → 播放器 → 音源 → YouTube Music
 
 两个 jar 缺一不可：只有插件没有 GMP 时它什么也不做，只有 GMP 没有插件时音源列表里就没有这一项。
+
+> **1.0.1 修的是什么**：1.0.0 把 kotlin-stdlib 原样铺进 jar，和整合包里常见的 `kotlinforforge` 抢同一个 `kotlin.*` 包，Forge 启动时直接模块解析失败（`Modules gothenmusic_youtube and thedarkcolour.kotlinforforge export package kotlin.text to module ...`），游戏进不去。1.0.1 起 kotlin 被重定位到 `com.gothen.gmp.youtube.shadow.kotlin`，不再和任何 kotlinforforge 冲突。**请用 1.0.1，别再发 1.0.0。**
 
 ## 它做了什么
 
@@ -44,7 +46,7 @@ interface MusicSourceProvider {
 2. 写 `META-INF/services/com.gothen.gmp.api.MusicSourceProvider`，内容是实现类的全限定名；
 3. 用 `@Mod` 写一个入口，在初始化时 `GmpMusicApi.register(你的实现)`（服务文件 + 反射兜底两条路都行）。
 
-GMP 用宿主类加载器扫描，Forge / Fabric 把所有模组拼在同一个 loader 里，所以跨 jar 注册没问题。
+GMP 用宿主类加载器扇描，Forge / Fabric 把所有模组拼在同一个 loader 里，所以跨 jar 注册没问题。
 
 ## 自己构建
 
@@ -55,11 +57,11 @@ GMP 的 API 目前没有单独发布到 maven，所以需要先构建一次 GMP 
 ./gradlew :1.20.1-forge:classes
 
 # 本插件
-cd gmp-plugins/youtube-source && ./gradlew jar
-# 产物：build/libs/GothenMusic-YouTube-1.0.0.jar
+cd gmp-plugins/youtube-source && ./gradlew shadowJar
+# 产物：build/libs/GothenMusic-YouTube-1.0.1.jar
 ```
 
-需要 JDK 21。`kotlin-stdlib` 会被打进 jar，玩家的 mods 目录里不用再另放依赖。
+需要 JDK 21。`kotlin-stdlib` 会被重定位后打包进 jar，玩家的 mods 目录里不用再另放依赖，也不会和 kotlinforforge 冲突。
 
 ## 许可
 
