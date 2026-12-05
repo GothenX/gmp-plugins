@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -30,8 +31,24 @@ dependencies {
     implementation(kotlin("stdlib"))
 }
 
+/**
+ * 编译用 JDK 21，但字节码必须是 Java 17（class 61）。
+ * 1.20.1 的玩家大多跑 Java 17，class 65 会直接 UnsupportedClassVersionError：
+ * "YouTubeMod has been compiled by a more recent version of the Java Runtime (class file version 65.0),
+ *  this version ... only recognizes class file versions up to 61.0"。
+ */
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // 用到 JDK 17 之后才有的 API 时直接编译报错，而不是运行时炸
+        freeCompilerArgs.add("-Xjdk-release=17")
+    }
 }
 
 /**
@@ -55,9 +72,9 @@ tasks.named<ShadowJar>("shadowJar") {
 
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/MANIFEST.MF")
     exclude("module-info.class", "META-INF/versions/*/module-info.class")
-    // 1.0.1 还漏了一条：kotlin-stdlib 的 manifest 带 Multi-Release: true，被打进成品后
-    // jar 里却没有 META-INF/versions/ 目录。Forge 的 UnionFileSystem 在 Android/FCL 上按
-    // Multi-Release 去解析 /META-INF/versions 就会 NoSuchFileException，扫 mods 目录时直接崩。
+    // kotlin-stdlib 的 manifest 带 Multi-Release: true，被打进成品后 jar 里却没有
+    // META-INF/versions/ 目录。Forge 的 UnionFileSystem 在 Android/FCL 上按 Multi-Release
+    // 去解析 /META-INF/versions 就会 NoSuchFileException，扫 mods 目录时直接崩。
     // 这里显式写死清单，把 Multi-Release 去掉。
     manifest {
         attributes(
