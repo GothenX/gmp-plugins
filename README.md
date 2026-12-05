@@ -8,11 +8,13 @@ GMP 本体不再内置任何在线音源：播放器里只留 网易云 / QQ / �
 
 | 插件 | 子目录 | 支持版本 | 下载 |
 | --- | --- | --- | --- |
-| **YouTube Music** — YouTube Music 音源（游客接口，免登录） | [`youtube-source/`](youtube-source) | 1.20.1 Forge / GMP 0.2.6-beta+ | [youtube-1.0.2](https://github.com/GothenX/gmp-plugins/releases/tag/youtube-1.0.2) |
+| **YouTube Music** — YouTube Music 音源（游客接口，免登录） | [`youtube-source/`](youtube-source) | 1.20.1 Forge / Java 17+ / GMP 0.2.6-beta+ | [youtube-1.0.2](https://github.com/GothenX/gmp-plugins/releases/tag/youtube-1.0.2) |
 
 插件可以叠加安装，音源菜单里会按顺序列出所有已注册的音源，随时切换。
 
-> YouTube Music 请用 **1.0.1 及以上**。1.0.0 把 kotlin-stdlib 未重定位就打进 jar，和整合包里常见的 `kotlinforforge` 抢同一个 `kotlin.*` 包，Forge 启动时模块解析失败，游戏直接进不去。
+> YouTube Music 请用 **1.0.2 及以上**。前面两个版本各有一个致命问题：
+> - 1.0.0：kotlin-stdlib 未重定位就打进 jar，和整合包里常见的 `kotlinforforge` 抢同一个 `kotlin.*` 包，Forge 启动时模块解析失败（`Modules ... export package kotlin.text to module ...`），游戏直接进不去。
+> - 1.0.1：字节码是 Java 21（class 65），跑在 Java 17 上直接 `UnsupportedClassVersionError`；另外清单里残留 `Multi-Release: true`，安卓 / FCL 上扫 mods 时可能 `NoSuchFileException`。
 
 ## 通用装法
 
@@ -42,6 +44,7 @@ gmp-plugins/
 - 每个插件自己的版本在 `src/main/resources/META-INF/mods.toml` 里，jar 名由 `build.gradle.kts` 里 shadowJar 的 `archiveVersion` 决定。
 - 发版 tag 用 `<插件>-<版本>` 的格式，比如 `youtube-1.0.2`，这样一个仓库能同时挂多个插件的多个版本。
 - 需要把第三方库（比如 kotlin-stdlib）打进 jar 时，**必须重定位**（shadow `relocate`）后再打包，否则会和整合包里同名库模块冲突。
+- 目标是 1.20.1 时，字节码要用 **Java 17**（`jvmTarget = JVM_17`），别用 JDK 21 的默认 class 65。
 
 ## 许可
 
