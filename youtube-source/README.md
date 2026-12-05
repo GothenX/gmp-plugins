@@ -4,20 +4,27 @@
 
 GMP 本体不再内置任何在线音源，音源全部走公开 API 以附属模组的形式外挂 —— 这个仓库就是其中一个实现。
 
-- **Minecraft 1.20.1 · Forge 47.3.0**（`loaderVersion="[47,)"`）
-- modId：`gothenmusic_youtube` · 1.0.1
+- **Minecraft 1.20.1 · Forge 47.3.0**（`loaderVersion="[47,)"`）· 运行环境 **Java 17+**
+- modId：`gothenmusic_youtube` · 1.0.2
 - 游客接口，不需要登录、不需要账号、不保存任何凭据
 
 ## 装法
 
 1. Minecraft 1.20.1 + Forge
 2. 把 **GMP 本体**（`GothenMusic-0.2.6-beta+1.20.1-forge.jar` 或更高）放进 `mods/`
-3. 把这个 jar（`GothenMusic-YouTube-1.0.1.jar`）也放进 `mods/`
+3. 把这个 jar（`GothenMusic-YouTube-1.0.2.jar`）也放进 `mods/`
 4. 进游戏 → 播放器 → 音源 → YouTube Music
 
 两个 jar 缺一不可：只有插件没有 GMP 时它什么也不做，只有 GMP 没有插件时音源列表里就没有这一项。
 
-> **1.0.1 修的是什么**：1.0.0 把 kotlin-stdlib 原样铺进 jar，和整合包里常见的 `kotlinforforge` 抢同一个 `kotlin.*` 包，Forge 启动时直接模块解析失败（`Modules gothenmusic_youtube and thedarkcolour.kotlinforforge export package kotlin.text to module ...`），游戏进不去。1.0.1 起 kotlin 被重定位到 `com.gothen.gmp.youtube.shadow.kotlin`，不再和任何 kotlinforforge 冲突。**请用 1.0.1，别再发 1.0.0。**
+## 前面两个版本为什么不能用
+
+- **1.0.0**：把 kotlin-stdlib 原样铺进 jar，和整合包里常见的 `kotlinforforge` 抢同一个 `kotlin.*` 包，Forge 启动时直接模块解析失败：
+  `Modules gothenmusic_youtube and thedarkcolour.kotlinforforge export package kotlin.text to module ...`，游戏进不去。1.0.1 起 kotlin 被重定位到 `com.gothen.gmp.youtube.shadow.kotlin`。
+- **1.0.1**：构建用的是 Java 21，字节码是 class 65，玩家拿 Java 17 启动就：
+  `UnsupportedClassVersionError: com/gothen/gmp/youtube/YouTubeMod has been compiled by a more recent version of the Java Runtime (class file version 65.0), ... only recognizes class file versions up to 61.0`。
+
+**1.0.2** 把两者一起修了：kotlin 仍重定位，字节码固定 **Java 17（class 61）**，Java 17 / 21 都能跑；顺手去掉了清单里从 kotlin-stdlib 继承来的 `Multi-Release: true`（安卓 / FCL 扫 mods 时可能 `NoSuchFileException`）。功能一行没改。
 
 ## 它做了什么
 
@@ -58,10 +65,10 @@ GMP 的 API 目前没有单独发布到 maven，所以需要先构建一次 GMP 
 
 # 本插件
 cd gmp-plugins/youtube-source && ./gradlew shadowJar
-# 产物：build/libs/GothenMusic-YouTube-1.0.1.jar
+# 产物：build/libs/GothenMusic-YouTube-1.0.2.jar
 ```
 
-需要 JDK 21。`kotlin-stdlib` 会被重定位后打包进 jar，玩家的 mods 目录里不用再另放依赖，也不会和 kotlinforforge 冲突。
+构建用 JDK 17 及以上都行，`build.gradle.kts` 里已经写死 `jvmTarget = JVM_17` 与 `-Xjdk-release=17`，不会再出 class 65。`kotlin-stdlib` 会被重定位后打包进 jar，玩家的 mods 目录里不用再另放依赖，也不会和 kotlinforforge 冲突。
 
 ## 许可
 
