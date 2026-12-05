@@ -1,4 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 repositories {
     mavenCentral()
@@ -42,7 +45,7 @@ kotlin {
  */
 tasks.named<ShadowJar>("shadowJar") {
     archiveBaseName.set("GothenMusic-YouTube")
-    archiveVersion.set("1.0.1")
+    archiveVersion.set("1.0.2")
     archiveClassifier.set("")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -52,6 +55,51 @@ tasks.named<ShadowJar>("shadowJar") {
 
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/MANIFEST.MF")
     exclude("module-info.class", "META-INF/versions/*/module-info.class")
+    // 1.0.1 还漏了一条：kotlin-stdlib 的 manifest 带 Multi-Release: true，被打进成品后
+    // jar 里却没有 META-INF/versions/ 目录。Forge 的 UnionFileSystem 在 Android/FCL 上按
+    // Multi-Release 去解析 /META-INF/versions 就会 NoSuchFileException，扫 mods 目录时直接崩。
+    // 这里显式写死清单，把 Multi-Release 去掉。
+    manifest {
+        attributes(
+            "Manifest-Version" to "1.0",
+            "Implementation-Title" to "Gothen Music · YouTube Music",
+            "Implementation-Version" to "1.0.2",
+        )
+    }
+}
+
+// ShadowJar 会把依赖 jar 的清单合并进来，kotlin-stdlib 的 Multi-Release: true 会盖掉上面写的值，
+// 而我们的 jar 里又没有 META-INF/versions/，Forge 在 Android 上一解析就 NoSuchFileException。
+// 所以最后再改一次成品清单，把这条属性删掉。
+tasks.named<ShadowJar>("shadowJar") {
+    doLast {
+        val jar = archiveFile.get().asFile
+        val tmp = File(jar.parentFile, jar.name + ".tmp")
+        ZipInputStream(jar.inputStream()).use { zin ->
+            ZipOutputStream(tmp.outputStream()).use { zout ->
+                var e = zin.nextEntry
+                while (e != null) {
+                    val data = zin.readBytes()
+                    if (e.name.equals("META-INF/MANIFEST.MF", ignoreCase = true)) {
+                        val text = String(data, Charsets.UTF_8)
+                            .lineSequence()
+                            .filterNot { it.lowercase().startsWith("multi-release") }
+                            .joinToString("\r\n")
+                        zout.putNextEntry(ZipEntry(e.name))
+                        zout.write(text.toByteArray(Charsets.UTF_8))
+                    } else {
+                        zout.putNextEntry(ZipEntry(e.name).apply { time = e.time })
+                        zout.write(data)
+                    }
+                    zout.closeEntry()
+                    zin.closeEntry()
+                    e = zin.nextEntry
+                }
+            }
+        }
+        jar.delete()
+        if (!tmp.renameTo(jar)) throw GradleException("清单修正失败：$tmp")
+    }
 }
 
 // 普通 jar 只是中间产物，交付的是 shadowJar

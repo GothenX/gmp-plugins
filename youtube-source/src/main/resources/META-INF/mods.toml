@@ -7,7 +7,7 @@ displayURL="https://github.com/GothenX/gmp-plugins"
 [[mods]]
 modId="gothenmusic_youtube"
 authors="Gothen"
-version="1.0.1"
+version="1.0.2"
 displayName="Gothen Music · YouTube Music"
 description='''
 给 Gothen's Music Player 加一个 YouTube Music 音源（游客接口，不需要登录）。
