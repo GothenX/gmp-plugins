@@ -8,9 +8,11 @@ GMP 本体不再内置任何在线音源：播放器里只留 网易云 / QQ / �
 
 | 插件 | 子目录 | 支持版本 | 下载 |
 | --- | --- | --- | --- |
-| **YouTube Music** — YouTube Music 音源（游客接口，免登录） | [`youtube-source/`](youtube-source) | 1.20.1 Forge / GMP 0.2.6-beta+ | [youtube-1.0.0](https://github.com/GothenX/gmp-plugins/releases/tag/youtube-1.0.0) |
+| **YouTube Music** — YouTube Music 音源（游客接口，免登录） | [`youtube-source/`](youtube-source) | 1.20.1 Forge / GMP 0.2.6-beta+ | [youtube-1.0.1](https://github.com/GothenX/gmp-plugins/releases/tag/youtube-1.0.1) |
 
 插件可以叠加安装，音源菜单里会按顺序列出所有已注册的音源，随时切换。
+
+> YouTube Music 请用 **1.0.1 及以上**。1.0.0 把 kotlin-stdlib 未重定位就打进 jar，和整合包里常见的 `kotlinforforge` 抢同一个 `kotlin.*` 包，Forge 启动时模块解析失败，游戏直接进不去。
 
 ## 通用装法
 
@@ -33,12 +35,13 @@ gmp-plugins/
     └── src/main/kotlin/com/gothen/gmp/youtube/
 ```
 
-每个子目录都是能单独 `./gradlew jar` 的工程，互不依赖。GMP 的 API 目前没有发布到 maven，所以构建前需要先构建一次 GMP 本体，插件默认在 `../../gothens-music-26.2` 找它，也可以用 `-PgmpRoot=/路径` 指过去。
+每个子目录都是能单独 `./gradlew build` 的工程，互不依赖。GMP 的 API 目前没有发布到 maven，所以构建前需要先构建一次 GMP 本体，插件默认在 `../../gothens-music-26.2` 找它，也可以用 `-PgmpRoot=/路径` 指过去。
 
 ## 版本与发版
 
-- 每个插件自己的版本在 `src/main/resources/META-INF/mods.toml` 里，jar 名由 `build.gradle.kts` 的 `archiveVersion` 决定。
-- 发版 tag 用 `<插件>-<版本>` 的格式，比如 `youtube-1.0.0`，这样一个仓库能同时挂多个插件的多个版本。
+- 每个插件自己的版本在 `src/main/resources/META-INF/mods.toml` 里，jar 名由 `build.gradle.kts` 里 shadowJar 的 `archiveVersion` 决定。
+- 发版 tag 用 `<插件>-<版本>` 的格式，比如 `youtube-1.0.1`，这样一个仓库能同时挂多个插件的多个版本。
+- 需要把第三方库（比如 kotlin-stdlib）打进 jar 时，**必须重定位**（shadow `relocate`）后再打包，否则会和整合包里同名库模块冲突。
 
 ## 许可
 
