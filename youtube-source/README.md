@@ -46,7 +46,7 @@ interface MusicSourceProvider {
 2. 写 `META-INF/services/com.gothen.gmp.api.MusicSourceProvider`，内容是实现类的全限定名；
 3. 用 `@Mod` 写一个入口，在初始化时 `GmpMusicApi.register(你的实现)`（服务文件 + 反射兜底两条路都行）。
 
-GMP 用宿主类加载器扇描，Forge / Fabric 把所有模组拼在同一个 loader 里，所以跨 jar 注册没问题。
+GMP 用宿主类加载器扫描，Forge / Fabric 把所有模组拼在同一个 loader 里，所以跨 jar 注册没问题。
 
 ## 自己构建
 
