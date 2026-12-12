@@ -62,7 +62,7 @@ kotlin {
  */
 tasks.named<ShadowJar>("shadowJar") {
     archiveBaseName.set("GothenMusic-YouTube")
-    archiveVersion.set("1.0.2")
+    archiveVersion.set("1.0.3")
     archiveClassifier.set("")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -72,15 +72,15 @@ tasks.named<ShadowJar>("shadowJar") {
 
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/MANIFEST.MF")
     exclude("module-info.class", "META-INF/versions/*/module-info.class")
-    // kotlin-stdlib 的 manifest 带 Multi-Release: true，被打进成品后 jar 里却没有
-    // META-INF/versions/ 目录。Forge 的 UnionFileSystem 在 Android/FCL 上按 Multi-Release
-    // 去解析 /META-INF/versions 就会 NoSuchFileException，扫 mods 目录时直接崩。
+    // 1.0.1 还漏了一条：kotlin-stdlib 的 manifest 带 Multi-Release: true，被打进成品后
+    // jar 里却没有 META-INF/versions/ 目录。Forge 的 UnionFileSystem 在 Android/FCL 上按
+    // Multi-Release 去解析 /META-INF/versions 就会 NoSuchFileException，扫 mods 目录时直接崩。
     // 这里显式写死清单，把 Multi-Release 去掉。
     manifest {
         attributes(
             "Manifest-Version" to "1.0",
             "Implementation-Title" to "Gothen Music · YouTube Music",
-            "Implementation-Version" to "1.0.2",
+            "Implementation-Version" to "1.0.3",
         )
     }
 }

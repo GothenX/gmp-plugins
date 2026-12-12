@@ -45,7 +45,7 @@ kotlin {
 
 tasks.named<ShadowJar>("shadowJar") {
     archiveBaseName.set("GothenMusic-LocalShare")
-    archiveVersion.set("1.0.2")
+    archiveVersion.set("1.0.3")
     archiveClassifier.set("neoforge-26.1.2")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -60,7 +60,7 @@ tasks.named<ShadowJar>("shadowJar") {
         attributes(
             "Manifest-Version" to "1.0",
             "Implementation-Title" to "Gothen Music · Local Share",
-            "Implementation-Version" to "1.0.2",
+            "Implementation-Version" to "1.0.3",
         )
     }
 }

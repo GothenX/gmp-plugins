@@ -10,6 +10,6 @@ import net.minecraftforge.fml.common.Mod
 @Mod("gothenmusic_youtube")
 class YouTubeMod {
     init {
-        GmpMusicApi.register(YouTubeProvider)
+        GmpMusicApi.register(YouTubeProvider())
     }
 }
