@@ -55,9 +55,12 @@ class LocalShareProvider : MusicSourceProvider {
 
     override fun search(query: String): List<ProviderTrack> {
         val asked = query.trim().lowercase()
-        return files()
-            .asSequence()
+        val all = files()
+        var matched = all.asSequence()
             .filter { asked.isEmpty() || it.nameWithoutExtension.lowercase().contains(asked) || it.parentFile.name.lowercase().contains(asked) }
+        // 老版本本体会把空搜索拦掉，所以「没匹配到」也退回全部，输个字母就能看到整个曲库
+        if (asked.isNotEmpty() && all.isNotEmpty() && matched.none()) matched = all.asSequence()
+        return matched
             .take(400)
             .map { f ->
                 ProviderTrack(
@@ -75,7 +78,9 @@ class LocalShareProvider : MusicSourceProvider {
     override fun stream(track: ProviderTrack): ProviderStream? {
         val f = File(track.id)
         if (!f.isFile) return null
-        return ProviderStream(f.toURI().toString(), "")
+        // 走插件自带的本地 HTTP 服务：本体只认 http(s)，这样老版本本体也能放
+        val url = LocalFileServer.url(f) ?: return null
+        return ProviderStream(url, "")
     }
 
     override fun lyrics(track: ProviderTrack): List<ProviderLyric>? = null

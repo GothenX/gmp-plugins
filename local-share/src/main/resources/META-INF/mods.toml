@@ -7,7 +7,7 @@ displayURL="https://github.com/GothenX/gmp-plugins"
 [[mods]]
 modId="gothenmusic_localshare"
 authors="Gothen"
-version="1.0.0"
+version="1.0.1"
 displayName="Gothen Music · Local Share"
 description='''
 给 Gothen's Music Player 加一个「本地音乐」音源：扫描存档文件夹（saves/<存档名>/）里的 mp3 / flac / ogg / wav / m4a，

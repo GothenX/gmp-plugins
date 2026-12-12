@@ -9,7 +9,7 @@ GMP 本体不再内置任何在线音源：播放器里只留 网易云 / QQ / �
 | 插件 | 子目录 | 支持版本 | 下载 |
 | --- | --- | --- | --- |
 | **YouTube Music** — YouTube Music 音源（游客接口，免登录） | [`youtube-source/`](youtube-source) | 1.20.1 Forge / Java 17+ / GMP 0.2.6-beta+ | [youtube-1.0.2](https://github.com/GothenX/gmp-plugins/releases/tag/youtube-1.0.2) |
-| **Local Share** — 本地音乐音源：直接放存档文件夹里的歌，一起听时经服务器 `musicache` 分发给其他人 | [`local-share/`](local-share)、[`local-share-neoforge/`](local-share-neoforge) | 1.20.1 Forge / 26.1.2 NeoForge | [localshare-1.0.0](https://github.com/GothenX/gmp-plugins/releases/tag/localshare-1.0.0) |
+| **Local Share** — 本地音乐音源：直接放存档文件夹里的歌，一起听时经服务器 `musicache` 分发给其他人 | [`local-share/`](local-share)、[`local-share-neoforge/`](local-share-neoforge) | 1.20.1 Forge / 26.1.2 NeoForge | [localshare-1.0.1](https://github.com/GothenX/gmp-plugins/releases/tag/localshare-1.0.1) |
 
 插件可以叠加安装，音源菜单里会按顺序列出所有已注册的音源，随时切换。
 
