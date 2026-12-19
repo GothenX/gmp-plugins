@@ -20,10 +20,6 @@ GMP 本体内置网易云 / QQ / 酷狗 / 本地 / 服务器曲库，其它音�
 
 > 旧的 `multisource` / `youtube-source` 工程已合并进 Moresource；升级时请先卸载旧插件再装新的 `GothenMusicPlayer-Moresource`，旧 modId 不再沿用。
 
-### 已暂停公开的插件
-
-- **Local Share**（本地文件 / 服务器曲库插件）：已暂停开源与公众使用，其源码与历史 Release 已从本仓库下架，不再提供下载。
-
 ## 通用装法
 
 1. 装 **GMP 本体**（对应 Minecraft 版本 / 加载器）。
