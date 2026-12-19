@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="Proprietary"
+issueTrackerURL="https://github.com/GothenX/gmp-plugins/issues"
+displayURL="https://github.com/GothenX/gmp-plugins"
+
+[[mods]]
+modId="gothenmusic_moresource"
+authors="Gothen"
+version="1.0.0"
+displayName="Gothen Music · Moresource"
+description='''
+给 Gothen's Music Player 补上更多音源：在游戏里搜 B 站（Bilibili）的歌、MV、现场，以及 YouTube Music，直接听音频；
+另外提供「自动换源」——本体放不出来的歌（没版权 / 会员限制），自动去 B 站找同一首歌接着放。
+'''
+
+[[dependencies.gothenmusic_moresource]]
+    modId="gmp"
+    mandatory=true
+    versionRange="[0.3.0,)"
+    ordering="AFTER"
+    side="BOTH"
